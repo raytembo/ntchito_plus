@@ -2,8 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/api_providers.dart';
+import 'organization.dart';
 
-/// The only code that knows the organization URLs used so far.
+/// The only code that knows the organization URLs.
 class OrganizationsRepository {
   OrganizationsRepository(this._api);
 
@@ -17,6 +18,17 @@ class OrganizationsRepository {
             as Map<String, dynamic>;
     return json['id'] as String;
   }
+
+  /// The current organization (chosen by the X-Organization-ID header).
+  Future<Organization> get() async => Organization.fromJson(
+    await _api.get('/organization') as Map<String, dynamic>,
+  );
+
+  /// Owners and admins only. PUT replaces the whole organization.
+  Future<Organization> update(OrganizationInput input) async =>
+      Organization.fromJson(
+        await _api.put('/organization', input.toJson()) as Map<String, dynamic>,
+      );
 }
 
 final organizationsRepositoryProvider = Provider<OrganizationsRepository>(

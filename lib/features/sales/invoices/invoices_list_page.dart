@@ -22,7 +22,7 @@ const _filters = <(String, String?)>[
   ('Void', 'void'),
 ];
 
-/// The Sales tab: invoices with a status filter, pull-to-refresh and
+/// The Invoices sub-tab of Sales: invoices with a status filter, pull-to-refresh and
 /// "load more" on scroll. Customer names come from the cached customers list.
 class InvoicesListPage extends ConsumerStatefulWidget {
   const InvoicesListPage({super.key});
@@ -65,7 +65,6 @@ class _InvoicesListPageState extends ConsumerState<InvoicesListPage> {
     final showEmptyAction = items != null && items.isEmpty && status == null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sales')),
       floatingActionButton: canWrite && !showEmptyAction
           ? FloatingActionButton(
               tooltip: 'New invoice',

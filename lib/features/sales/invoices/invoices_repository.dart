@@ -26,6 +26,38 @@ class InvoicesRepository {
         .toList();
   }
 
+  /// The newest invoices, for the Home screen (the server sends newest first).
+  Future<List<Invoice>> recent({int count = 5}) async {
+    final json = await _api.get(
+      '/sales-invoices',
+      query: {'limit': '$count', 'offset': '0'},
+    );
+    return (json as List? ?? [])
+        .map((e) => Invoice.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// A customer's invoices that can still take a payment: issued and
+  /// partially paid (up to 200 of each, the API maximum). Two requests because
+  /// the status filter takes one value.
+  Future<List<Invoice>> payableFor(String customerId) async {
+    Future<List<Invoice>> fetch(String status) async {
+      final json = await _api.get(
+        '/sales-invoices',
+        query: {'customer_id': customerId, 'status': status, 'limit': '200'},
+      );
+      return (json as List? ?? [])
+          .map((e) => Invoice.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
+
+    final results = await Future.wait([
+      fetch('issued'),
+      fetch('partially_paid'),
+    ]);
+    return [...results[0], ...results[1]];
+  }
+
   Future<InvoiceDetail> get(String id) async => InvoiceDetail.fromJson(
     await _api.get('/sales-invoices/$id') as Map<String, dynamic>,
   );

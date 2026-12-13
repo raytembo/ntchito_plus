@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/accounts/accounts_page.dart';
 import '../features/auth/auth_controller.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/signup_page.dart';
@@ -24,12 +25,18 @@ import '../features/customers/customer_form_page.dart';
 import '../features/home/home_page.dart';
 import '../features/more/more_page.dart';
 import '../features/more/profile_page.dart';
+import '../features/organizations/add_member_page.dart';
 import '../features/organizations/create_organization_page.dart';
+import '../features/organizations/members_page.dart';
+import '../features/organizations/organization_settings_page.dart';
 import '../features/organizations/organization_picker_page.dart';
 import '../features/sales/invoices/invoice_detail_page.dart';
 import '../features/sales/invoices/invoice.dart';
 import '../features/sales/invoices/invoice_form_page.dart';
-import '../features/sales/invoices/invoices_list_page.dart';
+import '../features/sales/payments/payment.dart';
+import '../features/sales/payments/payment_detail_page.dart';
+import '../features/sales/payments/payment_form_page.dart';
+import '../features/sales/sales_page.dart';
 import '../features/shell/app_shell.dart';
 import '../features/stock/adjust_stock_page.dart';
 import '../features/stock/stock_level.dart';
@@ -110,7 +117,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/sales',
-                builder: (context, state) => const InvoicesListPage(),
+                builder: (context, state) => const SalesPage(),
                 routes: [
                   // 'new' must come before ':id' or it is read as an id.
                   // extra: a draft's InvoiceDetail, for "Edit as new draft".
@@ -118,6 +125,17 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'new',
                     builder: (context, state) =>
                         InvoiceFormPage(prefill: state.extra as InvoiceDetail?),
+                  ),
+                  // Payments. extra: a PaymentPreset when opened from an invoice.
+                  GoRoute(
+                    path: 'payments/new',
+                    builder: (context, state) =>
+                        PaymentFormPage(preset: state.extra as PaymentPreset?),
+                  ),
+                  GoRoute(
+                    path: 'payments/:id',
+                    builder: (context, state) =>
+                        PaymentDetailPage(id: state.pathParameters['id']!),
                   ),
                   GoRoute(
                     path: ':id',
@@ -205,6 +223,24 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'profile',
                     builder: (context, state) => const ProfilePage(),
+                  ),
+                  GoRoute(
+                    path: 'accounts',
+                    builder: (context, state) => const AccountsPage(),
+                  ),
+                  GoRoute(
+                    path: 'members',
+                    builder: (context, state) => const MembersPage(),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        builder: (context, state) => const AddMemberPage(),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'organization',
+                    builder: (context, state) => const OrganizationSettingsPage(),
                   ),
                   // Products. 'new' must come before ':id' or it is read as an id.
                   GoRoute(

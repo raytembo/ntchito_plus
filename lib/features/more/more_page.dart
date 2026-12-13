@@ -9,8 +9,8 @@ import '../../core/widgets/nav_row.dart';
 import '../auth/auth_controller.dart';
 
 /// Current organization and role, the catalog (Products, Categories, Tax rates,
-/// Warehouses), Switch organization, Profile and Sign out.
-/// Later steps add Accounts, Members and Organization settings here.
+/// Warehouses), Accounts, Members and Organization (owners and admins), Switch
+/// organization, Profile and Sign out.
 class MorePage extends ConsumerStatefulWidget {
   const MorePage({super.key});
 
@@ -38,6 +38,7 @@ class _MorePageState extends ConsumerState<MorePage> {
   @override
   Widget build(BuildContext context) {
     final organization = ref.watch(currentOrganizationProvider);
+    final canAdmin = ref.watch(canAdminProvider);
     final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('More')),
@@ -72,9 +73,7 @@ class _MorePageState extends ConsumerState<MorePage> {
                 NavRow(
                   icon: Icons.shopping_bag_outlined,
                   label: 'Products',
-                  onTap: _signingOut
-                      ? null
-                      : () => context.push('/more/products'),
+                  onTap: _signingOut ? null : () => context.push('/more/products'),
                 ),
                 const Divider(),
                 NavRow(
@@ -101,6 +100,29 @@ class _MorePageState extends ConsumerState<MorePage> {
                       : () => context.push('/more/warehouses'),
                 ),
                 const Divider(),
+                NavRow(
+                  icon: Icons.account_balance_outlined,
+                  label: 'Accounts',
+                  onTap: _signingOut ? null : () => context.push('/more/accounts'),
+                ),
+                const Divider(),
+                // Members and Organization are for owners and admins only.
+                if (canAdmin) ...[
+                  NavRow(
+                    icon: Icons.group_outlined,
+                    label: 'Members',
+                    onTap: _signingOut ? null : () => context.push('/more/members'),
+                  ),
+                  const Divider(),
+                  NavRow(
+                    icon: Icons.business_outlined,
+                    label: 'Organization',
+                    onTap: _signingOut
+                        ? null
+                        : () => context.push('/more/organization'),
+                  ),
+                  const Divider(),
+                ],
                 NavRow(
                   icon: Icons.swap_horiz,
                   label: 'Switch organization',

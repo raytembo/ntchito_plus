@@ -96,6 +96,21 @@ class AuthController extends AsyncNotifier<Account?> {
     );
   }
 
+  /// Loads /me again, for example after the organization was renamed, and keeps
+  /// the current organization selected. Throws ApiException on failure.
+  Future<void> reloadAccount() async {
+    final account = accountOf(state);
+    if (account == null) return;
+    final me = await ref.read(authRepositoryProvider).me();
+    final current = me.organizations
+        .where((o) => o.id == account.current?.id)
+        .firstOrNull;
+    ref.read(sessionProvider).organizationId = current?.id;
+    state = AsyncData(
+      Account(user: me.user, organizations: me.organizations, current: current),
+    );
+  }
+
   Future<void> signOut() async {
     try {
       await ref.read(authRepositoryProvider).logout();

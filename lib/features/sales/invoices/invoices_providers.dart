@@ -103,3 +103,13 @@ final invoicesListProvider =
 final invoiceProvider = FutureProvider.autoDispose.family<InvoiceDetail, String>(
   (ref, id) => ref.watch(invoicesRepositoryProvider).get(id),
 );
+
+/// The latest 5 invoices for the Home screen. Every place that changes an
+/// invoice also calls ref.invalidate(recentInvoicesProvider).
+final recentInvoicesProvider = FutureProvider<List<Invoice>>((ref) async {
+  final organizationId = ref.watch(
+    currentOrganizationProvider.select((o) => o?.id),
+  );
+  if (organizationId == null) return [];
+  return ref.watch(invoicesRepositoryProvider).recent();
+});

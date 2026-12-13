@@ -139,6 +139,7 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
         }
       }
       ref.invalidate(invoicesListProvider);
+      ref.invalidate(recentInvoicesProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(warning ?? 'Draft saved.')),

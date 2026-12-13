@@ -11,6 +11,7 @@ import '../../../core/widgets/delete_button.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/secondary_button.dart';
 import '../../customers/customers_providers.dart';
+import '../payments/payment.dart';
 import 'invoice.dart';
 import 'invoice_sections.dart';
 import 'invoices_providers.dart';
@@ -37,6 +38,25 @@ class _InvoiceDetailPageState extends ConsumerState<InvoiceDetailPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
   }
 
+  /// Opens the payment form with this customer and invoice chosen. When the
+  /// user comes back, the invoice is loaded again so it shows the new status,
+  /// amount paid and balance due.
+  Future<void> _recordPayment(Invoice invoice) async {
+    await context.push(
+      '/sales/payments/new',
+      extra: PaymentPreset(
+        customerId: invoice.customerId,
+        invoiceId: invoice.id,
+        currency: invoice.currency,
+        balanceDue: invoice.balanceDue,
+      ),
+    );
+    if (!mounted) return;
+    ref.invalidate(invoiceProvider(widget.id));
+    ref.invalidate(invoicesListProvider);
+    ref.invalidate(recentInvoicesProvider);
+  }
+
   Future<void> _issue() async {
     final confirmed = await ConfirmDialog.show(
       context,
@@ -51,6 +71,7 @@ class _InvoiceDetailPageState extends ConsumerState<InvoiceDetailPage> {
       await ref.read(invoicesRepositoryProvider).issue(widget.id);
       ref.invalidate(invoiceProvider(widget.id));
       ref.invalidate(invoicesListProvider);
+      ref.invalidate(recentInvoicesProvider);
     } on ApiException catch (e) {
       _showError(e);
     }
@@ -70,6 +91,7 @@ class _InvoiceDetailPageState extends ConsumerState<InvoiceDetailPage> {
     try {
       await ref.read(invoicesRepositoryProvider).delete(widget.id);
       ref.invalidate(invoicesListProvider);
+      ref.invalidate(recentInvoicesProvider);
       if (mounted) context.pop();
       return;
     } on ApiException catch (e) {
@@ -92,6 +114,7 @@ class _InvoiceDetailPageState extends ConsumerState<InvoiceDetailPage> {
       await ref.read(invoicesRepositoryProvider).voidInvoice(widget.id);
       ref.invalidate(invoiceProvider(widget.id));
       ref.invalidate(invoicesListProvider);
+      ref.invalidate(recentInvoicesProvider);
     } on ApiException catch (e) {
       // For example 409 when the invoice already has payments.
       _showError(e);
@@ -152,17 +175,9 @@ class _InvoiceDetailPageState extends ConsumerState<InvoiceDetailPage> {
                 ],
                 if (canWrite && invoice.isOpen) ...[
                   const SizedBox(height: NtSpace.s5),
-                  // Step 7 turns this into the payment form.
-                  const PrimaryButton(label: 'Record payment', onPressed: null),
-                  Padding(
-                    padding: const EdgeInsets.only(top: NtSpace.s2),
-                    child: Text(
-                      'Coming in the next step',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: NtColors.muted,
-                      ),
-                    ),
+                  PrimaryButton(
+                    label: 'Record payment',
+                    onPressed: busy ? null : () => _recordPayment(invoice),
                   ),
                   const SizedBox(height: NtSpace.s3),
                   DeleteButton(

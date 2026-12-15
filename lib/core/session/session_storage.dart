@@ -5,7 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Saves the token (encrypted) and the last organization id (plain).
 class SessionStorage {
   SessionStorage([FlutterSecureStorage? secure])
-    : _secure = secure ?? const FlutterSecureStorage();
+  : _secure = secure ??
+        const FlutterSecureStorage(
+          mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+        );
 
   final FlutterSecureStorage _secure;
 

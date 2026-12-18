@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/session/session.dart';
 import '../../core/theme/tokens.dart';
 import '../auth/auth_controller.dart';
+import '../../core/theme/colors.dart';
 
 /// Read-only profile: who you are, and your role in the current organization.
 class ProfilePage extends ConsumerWidget {
@@ -97,7 +98,7 @@ class _Field extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: text.bodyMedium?.copyWith(color: NtColors.muted)),
+        Text(label, style: text.bodyMedium?.copyWith(color: mutedOf(context))),
         Text(value, style: text.bodyLarge),
       ],
     );

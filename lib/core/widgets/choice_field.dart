@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_exception.dart';
-import '../theme/tokens.dart';
 import 'inline_error.dart';
+import '../theme/colors.dart';
 
 /// One option in a [ChoiceField]: the id the API wants and the text people see.
 class Choice {
@@ -39,12 +39,13 @@ class ChoiceField extends StatelessWidget {
         decoration: const InputDecoration(),
         child: Text(
           'Loading…',
-          style: Theme.of(context).textTheme.bodyLarge
-              ?.copyWith(color: NtColors.muted),
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            color: mutedOf(context),
+          ),
         ),
       ),
       error: (error, _) => InlineError(
-        message: error is ApiException ? error.message : error.toString(),
+        message: friendlyError(error),
         onRetry: onRetry,
       ),
       data: (list) {

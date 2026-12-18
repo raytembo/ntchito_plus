@@ -29,6 +29,7 @@ The API's own documentation is `guide.md` in the backend repo. This file repeats
 | Concern | Choice | Why |
 |---|---|---|
 | Framework | Flutter (stable), Dart 3 | |
+| UI library | `material_ui` (import `package:material_ui/material_ui.dart`, never `package:flutter/material.dart`) | Flutter 3.50 deprecates the in-SDK Material; material_ui 1.0 has the same API |
 | State | `flutter_riverpod` (plain providers and `AsyncNotifier`, **no code generation**) | Small, testable |
 | Navigation | `go_router` | Redirects for login and organization guards |
 | HTTP | `http` package behind our own small `ApiClient` | Easy to read and debug |
@@ -331,6 +332,16 @@ One feature = the same four kinds of file. Once you have read `customers/`, you 
 
 `canWrite` and `canAdmin` come from the role of the current organization. Hide Add, Edit, Delete and Issue actions for viewers. Hide Members and Organization settings for non-admins.
 
+### How to add a resource
+
+Customers (`lib/features/customers/`) is the reference. To add a new resource, for example `categories`:
+
+1. Copy the six files in `features/customers/` into `features/<name>/` and rename them (`customer.dart` to `category.dart`, and so on).
+2. In the copies, rename the classes, providers and URLs (`/customers` to `/categories`), then edit the model fields to match section 4. Remove any field the API does not have.
+3. Fix what the new resource does differently: list tile text, detail rows, form boxes, and whether `?q=` search exists (drop `SearchField` if not).
+4. Add the routes in `core/router.dart` (put `new` before `:id`) and link to the list from its tab or from More.
+5. Add a repository test like `test/customers_test.dart`, then run `dart format .`, `flutter analyze` and `flutter test`.
+
 ---
 
 ## 8. Screens and navigation
@@ -532,3 +543,115 @@ Quantities and percentages are shown as received (`16.5%`, `2.5`). Use tabular f
 5. Borders instead of shadows (modals excepted).
 6. Copy is plain and active, uses "Sign in" and "Sign out", and sample data is Malawian.
 7. Compared against `mockups/ntchito-mockups-sheet.png` when the mockups are available.
+
+---
+
+## 14. Release (Android)
+
+A release build is the app you give to real users. Do these once, then repeat 14.4 for every new version.
+
+### 14.1 App name, id and permission
+1. App name: in `android/app/src/main/AndroidManifest.xml` set `android:label="Ntchito Plus"` on the `<application>` tag.
+   iOS: `CFBundleDisplayName` in `ios/Runner/Info.plist`.
+2. Application id: change `com.example.ntchito_plus` to your own (for example `mw.co.yourcompany.ntchitoplus`) in
+   `android/app/build.gradle.kts` (`namespace` and `applicationId`). It cannot be changed after the app is on Google Play.
+3. **Internet permission.** A new Flutter project only has it in the debug manifest. Add this line inside `<manifest>`
+   in `android/app/src/main/AndroidManifest.xml`, above `<application>`, or the release app cannot reach the server:
+   `<uses-permission android:name="android.permission.INTERNET"/>`
+4. Recommended: add `android:allowBackup="false"` to the `<application>` tag so a restored phone backup cannot
+   bring back an unreadable saved sign-in.
+5. `minSdk` must be at least 23 (`flutter_secure_storage`).
+
+### 14.2 Plain http only for development
+Remove `android:usesCleartextTraffic="true"` from the main `AndroidManifest.xml`. For development keep it in a
+debug-only file, `android/app/src/debug/AndroidManifest.xml`, which Flutter merges into debug builds and never into release:
+
+    <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+        <application android:usesCleartextTraffic="true" />
+    </manifest>
+
+The release server address must be `https://`. It comes from `--dart-define=API_BASE_URL=...` and is never written in
+code. A release build started without an https address shows "This build has no secure server address" instead of the app.
+
+### 14.3 Signing (once)
+1. Create a key (keep the answers and passwords safe):
+       keytool -genkey -v -keystore ~/ntchito-upload-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+2. Create `android/key.properties` (add it and `*.jks` to `.gitignore`, never commit them):
+       storePassword=YOUR_STORE_PASSWORD
+       keyPassword=YOUR_KEY_PASSWORD
+       keyAlias=upload
+       storeFile=/full/path/to/ntchito-upload-key.jks
+3. In `android/app/build.gradle.kts` add at the top:
+       import java.io.FileInputStream
+       import java.util.Properties
+
+       val keystoreProperties = Properties()
+       val keystorePropertiesFile = rootProject.file("key.properties")
+       if (keystorePropertiesFile.exists()) {
+           keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+       }
+   and inside `android { ... }`:
+       signingConfigs {
+           create("release") {
+               keyAlias = keystoreProperties["keyAlias"] as String
+               keyPassword = keystoreProperties["keyPassword"] as String
+               storeFile = file(keystoreProperties["storeFile"] as String)
+               storePassword = keystoreProperties["storePassword"] as String
+           }
+       }
+       buildTypes {
+           release {
+               signingConfig = signingConfigs.getByName("release")
+           }
+       }
+   (If your project still uses `build.gradle` with Groovy, the same blocks are written `keyAlias keystoreProperties['keyAlias']`
+   and `signingConfig signingConfigs.release`.)
+4. Back up the `.jks` file and its passwords somewhere safe. If you lose them you cannot update the app on Google Play.
+
+### 14.4 Build
+1. Raise the version in `pubspec.yaml`: `version: 1.0.0+1` (the number after `+` must go up for every upload).
+2. APK, to install directly on phones:
+       flutter build apk --release --dart-define=API_BASE_URL=https://api.example.com
+   Result: `build/app/outputs/flutter-apk/app-release.apk`
+3. App bundle, for Google Play:
+       flutter build appbundle --release --dart-define=API_BASE_URL=https://api.example.com
+   Result: `build/app/outputs/bundle/release/app-release.aab`
+4. Install on a connected phone: `adb install -r build/app/outputs/flutter-apk/app-release.apk`
+
+### 14.5 Before you hand it out
+- On a real phone: sign in, create a customer, issue an invoice, record a payment.
+- Switch on airplane mode on each tab: a friendly "Cannot reach the server" message with Retry, never a crash.
+- Set the phone's text size to the largest and look at Home, a list and a form.
+- Both `flutter analyze` and `dart format --set-exit-if-changed .` and `flutter test` pass.
+
+### 14.6 Launcher icon and splash screen
+Needs the supplied `ntchito-app-icon.svg` and `ntchito-symbol-white.svg`.
+1. Export `ntchito-app-icon.svg` to a 1024 x 1024 PNG (the caption "Ntchito+" belongs only on the icon) as
+   `assets/icon/ntchito-app-icon.png`. Export the symbol alone, with transparent background and some margin, as
+   `assets/icon/ntchito-app-icon-foreground.png`.
+2. Add to `pubspec.yaml` (the colour is the ink token) and run `dart run flutter_launcher_icons`:
+       flutter_launcher_icons:
+         android: true
+         ios: true
+         image_path: "assets/icon/ntchito-app-icon.png"
+         adaptive_icon_background: "#0D0D0F"
+         adaptive_icon_foreground: "assets/icon/ntchito-app-icon-foreground.png"
+         remove_alpha_ios: true
+3. Splash screen, ink background with the white symbol (no extra package needed). Export the white symbol as
+   `android/app/src/main/res/drawable/splash_symbol.png`, then:
+   - `android/app/src/main/res/values/colors.xml`:
+         <resources>
+             <color name="ntchito_ink">#0D0D0F</color>
+         </resources>
+   - `android/app/src/main/res/drawable/launch_background.xml`:
+         <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+             <item android:drawable="@color/ntchito_ink" />
+             <item>
+                 <bitmap android:gravity="center" android:src="@drawable/splash_symbol" />
+             </item>
+         </layer-list>
+   - Android 12 and newer: in `android/app/src/main/res/values-v31/styles.xml` (create it) inside the `LaunchTheme` style add
+     `<item name="android:windowSplashScreenBackground">@color/ntchito_ink</item>` and
+     `<item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_symbol</item>`.
+   - iOS: open `ios/Runner/Assets.xcassets`, add the white symbol as `LaunchImage`, and set the background colour of
+     `LaunchScreen.storyboard` to the ink colour in Xcode.

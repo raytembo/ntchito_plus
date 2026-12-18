@@ -16,6 +16,7 @@ import '../categories/categories_providers.dart';
 import '../tax_rates/tax_rates_providers.dart';
 import 'product.dart';
 import 'products_providers.dart';
+import '../../../core/theme/colors.dart';
 
 /// All fields of one product. Category and tax rate show their names, looked
 /// up from the lists the app already loads, because the API sends ids only.
@@ -153,7 +154,7 @@ class _Row extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.bodyMedium?.copyWith(color: NtColors.muted)),
+          Text(label, style: text.bodyMedium?.copyWith(color: mutedOf(context))),
           Text(shown, style: text.bodyLarge),
         ],
       ),

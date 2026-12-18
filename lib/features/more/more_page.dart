@@ -7,6 +7,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/nav_row.dart';
 import '../auth/auth_controller.dart';
+import '../../core/theme/colors.dart';
 
 /// Current organization and role, the catalog (Products, Categories, Tax rates,
 /// Warehouses), Accounts, Members and Organization (owners and admins), Switch
@@ -54,7 +55,7 @@ class _MorePageState extends ConsumerState<MorePage> {
                   children: [
                     Text(
                       'Organization',
-                      style: text.bodyMedium?.copyWith(color: NtColors.muted),
+                      style: text.bodyMedium?.copyWith(color: mutedOf(context)),
                     ),
                     const SizedBox(height: NtSpace.s1),
                     Text(organization.name, style: text.titleLarge),

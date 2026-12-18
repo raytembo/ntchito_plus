@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
 import 'secondary_button.dart';
+import '../theme/colors.dart';
 
 /// Error message in plain words, with a Retry button.
 class ErrorView extends StatelessWidget {
@@ -24,16 +25,13 @@ class ErrorView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(color: scheme.error),
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: errorTextOf(context),
+              ),
             ),
             if (onRetry != null) ...[
               const SizedBox(height: NtSpace.s4),
-              SecondaryButton(
-                label: 'Retry',
-                onPressed: onRetry,
-                fullWidth: false,
-              ),
+              SecondaryButton(label: 'Retry', onPressed: onRetry, fullWidth: false),
             ],
           ],
         ),

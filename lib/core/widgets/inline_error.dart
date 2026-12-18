@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
 import 'secondary_button.dart';
+import '../theme/colors.dart';
 
 /// Server or network error shown inside a form. Icon plus words, not colour alone.
 /// Pass [onRetry] only for network errors.
@@ -27,8 +28,9 @@ class InlineError extends StatelessWidget {
               Expanded(
                 child: Text(
                   message,
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: error),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: errorTextOf(context),
+                  ),
                 ),
               ),
             ],

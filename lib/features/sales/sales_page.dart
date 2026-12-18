@@ -11,6 +11,10 @@ class SalesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 2,
+      // Reduced motion: switch tabs without the slide.
+      animationDuration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : null,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Sales'),

@@ -20,7 +20,6 @@ class DeleteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final error = Theme.of(context).colorScheme.error;
     return SizedBox(
-      height: NtSize.controlHeight,
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
           foregroundColor: error,

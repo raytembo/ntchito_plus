@@ -12,6 +12,7 @@ import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/primary_button.dart';
 import 'customer.dart';
 import 'customers_providers.dart';
+import '../../core/theme/colors.dart';
 
 /// All fields of one customer, with Edit and Delete for people who can write.
 class CustomerDetailPage extends ConsumerStatefulWidget {
@@ -141,7 +142,7 @@ class _Row extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.bodyMedium?.copyWith(color: NtColors.muted)),
+          Text(label, style: text.bodyMedium?.copyWith(color: mutedOf(context))),
           Text(shown, style: text.bodyLarge),
         ],
       ),
@@ -165,7 +166,6 @@ class _DeleteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final error = Theme.of(context).colorScheme.error;
     return SizedBox(
-      height: NtSize.controlHeight,
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
           foregroundColor: error,

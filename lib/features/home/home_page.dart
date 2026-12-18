@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/api/api_exception.dart';
 import '../../core/format.dart';
 import '../../core/session/session.dart';
 import '../../core/theme/tokens.dart';
@@ -13,6 +14,7 @@ import '../auth/auth_controller.dart';
 import '../customers/customers_providers.dart';
 import '../sales/invoices/invoice.dart';
 import '../sales/invoices/invoices_providers.dart';
+import '../../core/theme/colors.dart';
 
 /// Home: a greeting with the organization name, quick actions for people who
 /// can write, and the latest 5 invoices. There are no dashboard endpoints, so
@@ -50,7 +52,7 @@ class HomePage extends ConsumerWidget {
             if (organization != null)
               Text(
                 '${organization.name} · ${organization.roleLabel}',
-                style: text.bodyLarge?.copyWith(color: NtColors.muted),
+                style: text.bodyLarge?.copyWith(color: mutedOf(context)),
               ),
             if (canWrite) ...[
               const SizedBox(height: NtSpace.s5),
@@ -87,7 +89,7 @@ class HomePage extends ConsumerWidget {
                 child: Center(child: CircularProgressIndicator()),
               ),
               error: (error, _) => InlineError(
-                message: error.toString(),
+                message: friendlyError(error),
                 onRetry: () => ref.invalidate(recentInvoicesProvider),
               ),
               data: (invoices) => invoices.isEmpty
@@ -134,7 +136,7 @@ class _NoInvoices extends StatelessWidget {
               ? 'No invoices yet. Tap New invoice to create your first one.'
               : 'No invoices yet.',
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: NtColors.muted,
+            color: mutedOf(context),
           ),
         ),
       ),

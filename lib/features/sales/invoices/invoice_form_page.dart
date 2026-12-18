@@ -20,6 +20,7 @@ import '../../customers/customers_providers.dart';
 import 'invoice.dart';
 import 'invoice_line_editor.dart';
 import 'invoices_providers.dart';
+import '../../../core/theme/colors.dart';
 
 /// Create a draft invoice. There are NO totals on this screen: the app does
 /// not calculate money. After saving, the detail page shows the server's numbers.
@@ -191,7 +192,7 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
               padding: const EdgeInsets.only(bottom: NtSpace.s4),
               child: Text(
                 'The old draft is deleted after this one is saved.',
-                style: text.bodyMedium?.copyWith(color: NtColors.muted),
+                style: text.bodyMedium?.copyWith(color: mutedOf(context)),
               ),
             ),
           Form(

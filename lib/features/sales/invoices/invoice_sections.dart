@@ -5,6 +5,7 @@ import '../../../core/format.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/status_badge.dart';
 import 'invoice.dart';
+import '../../../core/theme/colors.dart';
 
 /// The read-only blocks of the invoice detail page. Every number shown here
 /// comes from the server; nothing is calculated in the app.
@@ -25,7 +26,7 @@ class _Field extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.bodyMedium?.copyWith(color: NtColors.muted)),
+          Text(label, style: text.bodyMedium?.copyWith(color: mutedOf(context))),
           Text(shown, style: text.bodyLarge),
         ],
       ),
@@ -111,7 +112,7 @@ class InvoiceLines extends StatelessWidget {
                     child: Text(
                       '${numberText(item.quantity)} × '
                       '${Money.format(item.unitPrice, currency)}',
-                      style: text.bodyMedium?.copyWith(color: NtColors.muted),
+                      style: text.bodyMedium?.copyWith(color: mutedOf(context)),
                     ),
                   ),
                   Text(
@@ -123,7 +124,7 @@ class InvoiceLines extends StatelessWidget {
               if (item.discountPct > 0)
                 Text(
                   'Discount ${numberText(item.discountPct)}%',
-                  style: text.bodyMedium?.copyWith(color: NtColors.muted),
+                  style: text.bodyMedium?.copyWith(color: mutedOf(context)),
                 ),
             ],
           ],

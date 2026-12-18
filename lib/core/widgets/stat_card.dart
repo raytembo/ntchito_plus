@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
+import '../theme/colors.dart';
 
 /// Small label above a big bold number. Set [highlight] for the screen's one
 /// orange number.
@@ -25,10 +26,7 @@ class StatCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: text.bodyMedium?.copyWith(color: NtColors.muted),
-            ),
+            Text(label, style: text.bodyMedium?.copyWith(color: mutedOf(context))),
             const SizedBox(height: NtSpace.s2),
             Text(
               value,

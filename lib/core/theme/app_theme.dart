@@ -6,8 +6,7 @@ import 'tokens.dart';
 class NtSize {
   NtSize._();
 
-  static const double controlHeight =
-      44; // buttons and inputs, also min tap target
+  static const double controlHeight = 44; // buttons and inputs, also min tap target
   static const double border = 1;
   static const double focusBorder = 2;
 }
@@ -61,6 +60,9 @@ class AppTheme {
     final surface = isDark ? NtColors.surfaceDark : NtColors.white;
     final onSurface = isDark ? NtColors.white : NtColors.ink;
     final line = isDark ? NtColors.surfaceDark2 : NtColors.border;
+    // Readable on dark backgrounds too (see colors.dart).
+    final muted = isDark ? onSurface.withValues(alpha: 0.7) : NtColors.muted;
+    final errorText = isDark ? onSurface : NtColors.modRose;
 
     final scheme = ColorScheme(
       brightness: brightness,
@@ -80,16 +82,8 @@ class AppTheme {
     final textTheme = TextTheme(
       displayLarge: _style(NtFont.hero, NtFont.bold, NtFont.lineHeading),
       displayMedium: _style(NtFont.display, NtFont.bold, NtFont.lineHeading),
-      headlineMedium: _style(
-        NtFont.heading,
-        NtFont.semibold,
-        NtFont.lineHeading,
-      ),
-      headlineSmall: _style(
-        NtFont.heading,
-        NtFont.semibold,
-        NtFont.lineHeading,
-      ),
+      headlineMedium: _style(NtFont.heading, NtFont.semibold, NtFont.lineHeading),
+      headlineSmall: _style(NtFont.heading, NtFont.semibold, NtFont.lineHeading),
       titleLarge: _style(NtFont.title, NtFont.semibold, NtFont.lineHeading),
       titleMedium: _style(NtFont.body, NtFont.medium, NtFont.lineBody),
       titleSmall: _style(NtFont.bodySm, NtFont.medium, NtFont.lineBody),
@@ -147,14 +141,9 @@ class AppTheme {
         backgroundColor: surface,
         foregroundColor: onSurface,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: _style(
-          NtFont.title,
-          NtFont.semibold,
-          NtFont.lineHeading,
-        ).copyWith(color: onSurface),
-        shape: Border(
-          bottom: BorderSide(color: line, width: NtSize.border),
-        ),
+        titleTextStyle: _style(NtFont.title, NtFont.semibold, NtFont.lineHeading)
+            .copyWith(color: onSurface),
+        shape: Border(bottom: BorderSide(color: line, width: NtSize.border)),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
@@ -166,9 +155,7 @@ class AppTheme {
           textStyle: WidgetStatePropertyAll(buttonText),
           elevation: const WidgetStatePropertyAll(0),
           foregroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.disabled)
-                ? NtColors.muted
-                : NtColors.white,
+            (s) => s.contains(WidgetState.disabled) ? muted : NtColors.white,
           ),
           backgroundColor: WidgetStateProperty.resolveWith((s) {
             if (s.contains(WidgetState.disabled)) return line;
@@ -189,16 +176,12 @@ class AppTheme {
           shape: WidgetStatePropertyAll(buttonShape),
           textStyle: WidgetStatePropertyAll(buttonText),
           foregroundColor: WidgetStateProperty.resolveWith(
-            (s) =>
-                s.contains(WidgetState.disabled) ? NtColors.muted : onSurface,
+            (s) => s.contains(WidgetState.disabled) ? muted : onSurface,
           ),
           side: WidgetStateProperty.resolveWith(
             (s) => focusSide(
               s,
-              const BorderSide(
-                color: NtColors.borderStrong,
-                width: NtSize.border,
-              ),
+              const BorderSide(color: NtColors.borderStrong, width: NtSize.border),
             ),
           ),
         ),
@@ -211,11 +194,8 @@ class AppTheme {
           horizontal: NtSpace.s4,
           vertical: NtSpace.s2,
         ),
-        hintStyle: _style(
-          NtFont.body,
-          NtFont.regular,
-          NtFont.lineBody,
-        ).copyWith(color: NtColors.muted),
+        hintStyle: _style(NtFont.body, NtFont.regular, NtFont.lineBody)
+            .copyWith(color: muted),
         border: inputBorder(NtColors.border, NtSize.border),
         enabledBorder: isDark
             ? OutlineInputBorder(
@@ -226,17 +206,14 @@ class AppTheme {
         focusedBorder: inputBorder(NtColors.orange, NtSize.focusBorder),
         errorBorder: inputBorder(NtColors.modRose, NtSize.border),
         focusedErrorBorder: inputBorder(NtColors.modRose, NtSize.focusBorder),
-        errorStyle: _style(
-          NtFont.bodySm,
-          NtFont.regular,
-          NtFont.lineBody,
-        ).copyWith(color: NtColors.modRose),
+        errorStyle: _style(NtFont.bodySm, NtFont.regular, NtFont.lineBody)
+            .copyWith(color: errorText),
       ),
       listTileTheme: const ListTileThemeData(minTileHeight: 56),
       // Sub-tabs use ink, so the orange stays for the one main action.
       tabBarTheme: TabBarThemeData(
         labelColor: onSurface,
-        unselectedLabelColor: NtColors.muted,
+        unselectedLabelColor: muted,
         indicatorColor: onSurface,
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
@@ -271,7 +248,7 @@ class AppTheme {
           (s) => IconThemeData(
             color: s.contains(WidgetState.selected)
                 ? NtColors.orange
-                : NtColors.muted,
+                : muted,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith((s) {
@@ -280,7 +257,7 @@ class AppTheme {
             NtFont.caption,
             selected ? NtFont.semibold : NtFont.regular,
             NtFont.lineBody,
-          ).copyWith(color: selected ? onSurface : NtColors.muted);
+          ).copyWith(color: selected ? onSurface : muted);
         }),
       ),
       dialogTheme: DialogThemeData(
@@ -294,9 +271,7 @@ class AppTheme {
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(NtRadius.lg),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(NtRadius.lg)),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -307,12 +282,10 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        elevation: 0,
         backgroundColor: NtColors.ink2,
-        contentTextStyle: _style(
-          NtFont.bodySm,
-          NtFont.regular,
-          NtFont.lineBody,
-        ).copyWith(color: NtColors.white),
+        contentTextStyle: _style(NtFont.bodySm, NtFont.regular, NtFont.lineBody)
+            .copyWith(color: NtColors.white),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(NtRadius.sm),
         ),

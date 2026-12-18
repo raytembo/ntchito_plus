@@ -11,3 +11,10 @@ class ApiException implements Exception {
   @override
   String toString() => message;
 }
+
+/// Text that is safe to show for ANY error. An ApiException already carries a
+/// readable message. Anything else is a bug or an unexpected failure, and its
+/// technical text must never reach the screen.
+String friendlyError(Object error) => error is ApiException
+    ? error.message
+    : 'Something went wrong. Try again.';

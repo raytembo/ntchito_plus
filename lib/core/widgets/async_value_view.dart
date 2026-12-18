@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../api/api_exception.dart';
 import 'empty_state.dart';
 import 'error_view.dart';
 
@@ -31,9 +32,8 @@ class AsyncValueView<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return value.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      // Step 1 will show ApiException.message here instead of toString().
       error: (error, _) => ErrorView(
-        message: error.toString().replaceFirst('Exception: ', ''),
+        message: friendlyError(error),
         onRetry: onRetry,
       ),
       data: (items) {

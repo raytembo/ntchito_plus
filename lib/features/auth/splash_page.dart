@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api/api_exception.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/nt_logo.dart';
@@ -18,7 +19,7 @@ class SplashPage extends ConsumerWidget {
     return Scaffold(
       body: failed
           ? ErrorView(
-              message: auth.error.toString(),
+              message: friendlyError(auth.error!),
               onRetry: () => ref.invalidate(authControllerProvider),
             )
           : const Center(

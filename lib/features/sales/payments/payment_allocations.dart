@@ -8,6 +8,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/inline_error.dart';
 import '../../../core/widgets/money_field.dart';
 import '../invoices/invoice.dart';
+import '../../../core/theme/colors.dart';
 
 /// The unpaid invoices of the chosen customer that are in the payment's
 /// currency. The form and this section share it.
@@ -50,19 +51,16 @@ class PaymentAllocationsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final muted = text.bodyMedium?.copyWith(color: NtColors.muted);
+    final muted = text.bodyMedium?.copyWith(color: mutedOf(context));
 
     final Widget content;
     if (!customerChosen) {
-      content = Text(
-        'Choose a customer to see their unpaid invoices.',
-        style: muted,
-      );
+      content = Text('Choose a customer to see their unpaid invoices.', style: muted);
     } else {
       content = invoices.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => InlineError(
-          message: error is ApiException ? error.message : error.toString(),
+          message: friendlyError(error),
           onRetry: onRetry,
         ),
         data: (payable) {
@@ -106,11 +104,7 @@ class PaymentAllocationsSection extends StatelessWidget {
 }
 
 class _AllocationRow extends StatelessWidget {
-  const _AllocationRow({
-    super.key,
-    required this.invoice,
-    required this.controller,
-  });
+  const _AllocationRow({super.key, required this.invoice, required this.controller});
 
   final Invoice invoice;
   final TextEditingController controller;
@@ -129,7 +123,7 @@ class _AllocationRow extends StatelessWidget {
               Text(invoice.number ?? 'Draft', style: text.titleMedium),
               Text(
                 'Balance due ${Money.format(invoice.balanceDue, invoice.currency)}',
-                style: text.bodyMedium?.copyWith(color: NtColors.muted),
+                style: text.bodyMedium?.copyWith(color: mutedOf(context)),
               ),
               const SizedBox(height: NtSpace.s3),
               Row(

@@ -9,6 +9,7 @@ import '../../customers/customers_providers.dart';
 import '../invoices/invoices_providers.dart';
 import 'payment.dart';
 import 'payments_providers.dart';
+import '../../../core/theme/colors.dart';
 
 /// One payment: method, amount, reference, the server's unallocated figure, and
 /// the invoices it was applied to. Nothing here is calculated in the app.
@@ -71,7 +72,7 @@ class PaymentDetailPage extends ConsumerWidget {
                       if (detail.allocations.isEmpty)
                         Text(
                           'Not applied to any invoice. The whole amount is a deposit.',
-                          style: text.bodyMedium?.copyWith(color: NtColors.muted),
+                          style: text.bodyMedium?.copyWith(color: mutedOf(context)),
                         )
                       else
                         for (final allocation in detail.allocations)
@@ -135,7 +136,7 @@ class _Field extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.bodyMedium?.copyWith(color: NtColors.muted)),
+          Text(label, style: text.bodyMedium?.copyWith(color: mutedOf(context))),
           Text(shown, style: text.bodyLarge),
         ],
       ),

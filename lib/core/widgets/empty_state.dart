@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
 import 'primary_button.dart';
+import '../theme/colors.dart';
 
 /// Says what to do ("No customers yet. Add your first customer.").
 /// Pass [actionLabel] and [onAction] only when the user is allowed to act.
@@ -28,8 +29,9 @@ class EmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(color: NtColors.muted),
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: mutedOf(context),
+              ),
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: NtSpace.s4),

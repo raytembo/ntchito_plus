@@ -23,7 +23,6 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: fullWidth ? double.infinity : null,
-      height: NtSize.controlHeight,
       child: FilledButton(
         // Keep the orange look while loading, but swallow taps.
         onPressed: onPressed == null ? null : (loading ? () {} : onPressed),

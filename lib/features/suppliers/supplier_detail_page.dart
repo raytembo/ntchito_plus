@@ -12,6 +12,7 @@ import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/primary_button.dart';
 import 'supplier.dart';
 import 'suppliers_providers.dart';
+import '../../core/theme/colors.dart';
 
 /// All fields of one supplier, with Edit and Delete for people who can write.
 class SupplierDetailPage extends ConsumerStatefulWidget {
@@ -44,8 +45,9 @@ class _SupplierDetailPageState extends ConsumerState<SupplierDetailPage> {
       return;
     } on ApiException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message)),
+        );
       }
     }
     if (mounted) setState(() => _deleting = false);
@@ -131,7 +133,7 @@ class _Row extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.bodyMedium?.copyWith(color: NtColors.muted)),
+          Text(label, style: text.bodyMedium?.copyWith(color: mutedOf(context))),
           Text(shown, style: text.bodyLarge),
         ],
       ),
@@ -155,7 +157,6 @@ class _DeleteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final error = Theme.of(context).colorScheme.error;
     return SizedBox(
-      height: NtSize.controlHeight,
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
           foregroundColor: error,

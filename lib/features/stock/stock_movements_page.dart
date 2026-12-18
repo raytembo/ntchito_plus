@@ -13,6 +13,7 @@ import 'stock_level.dart';
 import 'stock_movement.dart';
 import 'stock_providers.dart';
 import 'stock_repository.dart';
+import '../../core/theme/colors.dart';
 
 /// The movements of one product in one warehouse, newest first, paged.
 /// [level] only supplies the title; the ids come from the route.
@@ -169,7 +170,7 @@ class _StockMovementsPageState extends ConsumerState<StockMovementsPage> {
                 child: Text(
                   '${level.sku} · ${level.warehouseCode}',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: NtColors.muted,
+                    color: mutedOf(context),
                   ),
                 ),
               ),

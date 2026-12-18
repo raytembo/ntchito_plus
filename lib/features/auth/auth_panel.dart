@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/nt_logo.dart';
 import '../../core/widgets/secondary_button.dart';
+import '../../core/theme/colors.dart';
 
 /// Shared look of the sign-in and sign-up screens: always dark, logo,
 /// tagline, then the form [children] inside a 20 px radius panel.
@@ -37,9 +38,7 @@ class AuthPanel extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Center(
-                              child: NtLogo(width: 160, onDark: true),
-                            ),
+                            const Center(child: NtLogo(width: 160, onDark: true)),
                             const SizedBox(height: NtSpace.s4),
                             Text(
                               'Run your whole business in one place',
@@ -109,8 +108,9 @@ class AuthErrorBanner extends StatelessWidget {
               Expanded(
                 child: Text(
                   message,
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: error),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: errorTextOf(context),
+                  ),
                 ),
               ),
             ],

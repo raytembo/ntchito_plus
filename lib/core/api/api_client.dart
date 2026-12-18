@@ -14,13 +14,18 @@ const _serverMessage = 'The server had a problem. Try again in a moment.';
 /// failure into an [ApiException]. Repositories are the only callers.
 class ApiClient {
   ApiClient({
-    required this._baseUrl,
-    required this._token,
-    required this._organizationId,
-    required this._onUnauthorized,
+    required String baseUrl,
+    required String? Function() token,
+    required String? Function() organizationId,
+    required void Function() onUnauthorized,
     http.Client? client,
-    this._timeout = const Duration(seconds: 20),
-  }) : _http = client ?? http.Client();
+    Duration timeout = const Duration(seconds: 20),
+  }) : _baseUrl = baseUrl,
+       _token = token,
+       _organizationId = organizationId,
+       _onUnauthorized = onUnauthorized,
+       _http = client ?? http.Client(),
+       _timeout = timeout;
 
   final String _baseUrl;
   final String? Function() _token;
@@ -47,7 +52,8 @@ class ApiClient {
   Future<dynamic> put(String path, Object? body) =>
       _send('PUT', path, body: body, handle401: true);
 
-  Future<dynamic> delete(String path) => _send('DELETE', path, handle401: true);
+  Future<dynamic> delete(String path) =>
+      _send('DELETE', path, handle401: true);
 
   Future<dynamic> _send(
     String method,
@@ -57,8 +63,9 @@ class ApiClient {
     required bool handle401,
   }) async {
     final params = {...?query}..removeWhere((key, value) => value.isEmpty);
-    final uri = Uri.parse('$_baseUrl$path')
-        .replace(queryParameters: params.isEmpty ? null : params);
+    final uri = Uri.parse(
+      '$_baseUrl$path',
+    ).replace(queryParameters: params.isEmpty ? null : params);
 
     final request = http.Request(method, uri);
     request.headers['Content-Type'] = 'application/json';
@@ -75,7 +82,8 @@ class ApiClient {
       response = await _transmit(request).timeout(_timeout);
     } on TimeoutException {
       throw const ApiException(0, _networkMessage);
-    } on SocketException {
+    } on IOException {
+      // SocketException, TLS and HTTP errors: no usable answer from the server.
       throw const ApiException(0, _networkMessage);
     } on http.ClientException {
       throw const ApiException(0, _networkMessage);
@@ -109,9 +117,7 @@ class ApiClient {
     if (status >= 500) return _serverMessage;
     try {
       final json = jsonDecode(text);
-      if (json is Map && json['error'] is String) {
-        return json['error'] as String;
-      }
+      if (json is Map && json['error'] is String) return json['error'] as String;
     } on FormatException {
       // fall through to the generic text
     }
